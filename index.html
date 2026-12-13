@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ENGL 263 Literature Practice Quiz</title>
-<meta name="description" content="60 interactive multiple-choice questions for ENGL 263: Introduction to Literature & Poetry. The correct answer is shown after every choice.">
+<meta name="description" content="Interactive multiple-choice practice for ENGL 263: the Literature Sample Questions and the Poetry and Drama class exercise. The correct answer is shown after every choice.">
 <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
@@ -75,6 +75,26 @@
     font-size: clamp(32px, 6.5vw, 46px); line-height: 1.08; letter-spacing: -.015em;
   }
   .sub { margin: 0; max-width: 54ch; color: var(--muted); }
+
+  /* Quiz switcher */
+  .quizzes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+  .qz {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--card); color: var(--ink); text-align: left;
+    font: inherit; cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .qz:hover { border-color: var(--hover); }
+  .qz[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .qz-name { font-family: "Fraunces", Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.25; }
+  .qz-meta { font-size: 13px; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+  .note {
+    margin: 12px 0 0; padding: 10px 14px;
+    border: 1px dashed var(--hover); border-radius: 10px;
+    font-size: 13px; color: var(--ink-2);
+  }
+  .note[hidden] { display: none; }
 
   /* Section chips */
   .chips {
@@ -247,6 +267,9 @@
     .stat .num { font-size: 20px; }
     .stat .lbl { font-size: 10px; }
     .results .big { font-size: 60px; }
+    .qz { padding: 10px 12px; }
+    .qz-name { font-size: 16px; }
+    .tag { border-radius: 10px; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -269,7 +292,9 @@
   <div class="wrap">
     <p class="eyebrow">ENGL 263 · Introduction to Literature &amp; Poetry</p>
     <h1>Literature Practice Quiz</h1>
-    <p class="sub">60 multiple-choice questions across six sections. Pick an answer and the correct one is shown straight away, with a short reason.</p>
+    <p class="sub">Two sets of multiple-choice questions. Pick an answer and the correct one is shown straight away, with a short reason.</p>
+    <div class="quizzes" id="quizzes" aria-label="Choose a question set"></div>
+    <p class="note" id="note" hidden></p>
   </div>
 </header>
 
@@ -305,7 +330,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Questions and answer key from the ENGL 263 Literature Sample Questions handout (Walk With Jalulah).</p>
+    <p id="source"></p>
     <p>Your answers are saved in this browser, so you can close the page and carry on later.</p>
   </div>
 </footer>
@@ -314,8 +339,8 @@
 (function () {
   "use strict";
 
-  // [question, [A, B, C, D], correct letter, short reason]
-  var DATA = [
+  // Each item: [question, [A, B, C, D], correct letter, short reason]
+  var SAMPLE = [
     { id: "intro", title: "Introduction to Literature & Poetry", short: "Intro to Poetry", items: [
       ["Literature is primarily concerned with the study of", ["Scientific experiments", "Creative works", "Political speeches", "Historical records"], "B", "Literature studies imaginative, creative writing: poetry, drama and prose."],
       ["The three main genres of literature are", ["Poetry, Prose, Fiction", "Poetry, Drama, Prose", "Drama, Fiction, History", "Poetry, Biography, Prose"], "B", "The three main genres are poetry, drama and prose."],
@@ -390,35 +415,125 @@
     ]}
   ];
 
+  var EXERCISE = [
+    { id: "general", title: "General Knowledge of Literature", short: "General Knowledge", items: [
+      ["Literature is mainly concerned with the study of", ["scientific experiments.", "creative works, whether fictional or biographical.", "historical dates and records.", "legal documents."], "B", "Literature is the study of creative writing, whether invented or based on real lives."],
+      ["Literature is generally divided into three genres. In terms of age, the correct order from oldest to youngest is", ["prose, drama, poetry.", "drama, poetry, prose.", "poetry, prose, drama.", "poetry, drama, prose."], "D", "Poetry is the oldest genre, drama came next, and prose is the youngest."],
+      ["Literature that exists in the oral form is also known as", ["orature.", "scripture.", "manuscript.", "periodical."], "A", "Oral literature (songs, folktales, proverbs passed on by word of mouth) is called orature."],
+      ["Narrative poetry is mainly used to tell a story. Examples include", ["sonnets and odes.", "elegies and dirges.", "epics and ballads.", "haiku and villanelles."], "C", "Epics and ballads tell stories. Sonnets, odes, elegies and haiku are not mainly narrative."],
+      ["The term “lyrical” poetry is derived from the name of a musical instrument called the", ["lyre.", "flute.", "drum.", "harp."], "A", "“Lyric” comes from the lyre, the stringed instrument ancient Greek poets played while reciting."],
+      ["A dramatic poem, such as “My Last Duchess” by Robert Browning, is characterised by", ["a purely musical structure.", "a fixed fourteen-line form.", "a chorus and a refrain.", "surprise, dialogue and poetic features."], "D", "A dramatic poem has a character speaking, with dialogue and surprise alongside poetic features."],
+      ["In poetry, the persona is the", ["author’s publisher.", "poem’s first reader.", "speaking voice in the poem.", "poet’s biographical subject."], "C", "The persona is the voice that speaks in the poem, not necessarily the poet."],
+      ["The difference between the subject matter and the theme of a poem is that", ["the subject matter is the moral lesson, while the theme is one word.", "the subject matter can be stated in a word, while the theme is usually a clause or sentence stating the lesson.", "they mean exactly the same thing.", "the subject matter is the poem’s setting, while the theme is its metre."], "B", "Subject matter is what the poem is about (often one word). The theme is the lesson, stated as a clause or sentence."],
+      ["The tone of a poem refers to the", ["number of stanzas in the poem.", "rhyme scheme of the poem.", "place where the poem was written.", "attitude of the persona towards the subject matter."], "D", "Tone is the persona’s attitude towards the subject matter."],
+      ["Blank verse is usually written in", ["iambic pentameter without rhyme.", "free rhythm with rhyme.", "couplets with rhyme.", "trochaic tetrameter."], "A", "Blank verse is unrhymed iambic pentameter."],
+      ["Free verse is a type of verse that", ["has a strict rhyme scheme.", "is composed in iambic pentameter.", "pays little attention to metre, rhyme or rhythm.", "is used only in ballads."], "C", "Free verse does not follow a fixed metre, rhyme or rhythm."],
+      ["Which of the following pairs is an example of a true rhyme?", ["bow (weapon) and bow (to bend)", "sound and found", "love and move", "cough and dough"], "B", "A true rhyme has the same ending sound after different opening sounds: s-ound, f-ound. The other pairs only look alike or are the same word."],
+      ["Metre in poetry refers to the", ["fixed foot-pattern, or measure, of a poem.", "number of poems in a collection.", "poet’s choice of subject.", "meaning of the title."], "A", "Metre is the fixed pattern of feet (the measure) in a line of verse."],
+      ["The Petrarchan sonnet is divided into", ["three quatrains and a couplet.", "two quatrains and two tercets.", "four tercets and a couplet.", "an octave and a sestet, with a volta between them."], "D", "A Petrarchan sonnet is an octave (8 lines) and a sestet (6 lines) with a volta, or turn, between them. That is the standard description, so D is the best answer."],
+      ["Which rhyme scheme belongs to the Spenserian sonnet?", ["abab cdcd efef gg", "abba abba cdecde", "abab bcbc cdcd ff", "aabb ccdd eeff gg"], "C", "The Spenserian sonnet links its quatrains: abab bcbc cdcd, then a couplet. The usual couplet is “ee”; the paper prints “ff”."]
+    ]},
+    { id: "requiescat", title: "Requiescat · Matthew Arnold", short: "Requiescat", items: [
+      ["The title “Requiescat” is a Latin word that means", ["remember her always.", "may he/she rest in peace.", "praise be to the Lord.", "farewell, my beloved."], "B", "Latin for “may he/she rest (in peace)”."],
+      ["“Requiescat” is best classified as a(n)", ["ode.", "ballad.", "elegy.", "sonnet."], "C", "An elegy is a poem mourning someone who has died."],
+      ["The poem is made up of", ["three quatrains of twelve lines.", "four quatrains of sixteen lines.", "two octaves of sixteen lines.", "four tercets of twelve lines."], "B", "Four quatrains (four-line stanzas) make sixteen lines."],
+      ["In the opening stanza, the persona addresses the mourners directly. This device is known as", ["apostrophe.", "soliloquy.", "hyperbole.", "euphemism."], "A", "Speaking directly to someone, here the mourners (“Strew on her roses”), is apostrophe."],
+      ["In the line “Strew on her roses, roses, / And never a spray of yew!”, roses and yew respectively symbolise", ["beauty and age.", "affection/love and cruelty/darkness.", "joy and wealth.", "youth and religion."], "B", "Roses stand for love and affection. Yew, a graveyard tree, stands for gloom and cruelty."],
+      ["The repetition in “roses, roses”, “tired, tired” and “turning, turning” mainly serves to", ["show that the persona lacks vocabulary.", "create emphasis and a slow, mournful rhythm.", "make the poem humorous.", "introduce a new theme in each stanza."], "B", "Doubling the words slows the lines and stresses the grief, giving a mournful rhythm."],
+      ["The line “But her heart was tired, tired” suggests that the deceased was", ["physically ill from a long disease.", "exhausted from sacrificing her energy for others’ happiness.", "angry with the world.", "indifferent to her family."], "B", "She wore herself out pleasing the world and living for others. Now her heart can rest."],
+      ["The phrase “cabin’d, ample spirit” portrays the deceased’s spirit as", ["small and weak.", "confined by the burdens and expectations of society.", "proud and boastful.", "free and unrestricted."], "B", "“Cabin’d” means cramped: a large spirit held in by the narrow limits society set for her."],
+      ["Which theme is most directly supported by stanzas two and three, which describe a woman pleasing the world and her burdens in life?", ["The cycle of life and death", "Religion", "The effects of the Industrial Revolution", "Feminism (the condition of women in a patriarchal society)"], "D", "Stanzas two and three show a woman spending her life pleasing others: the condition of women in a patriarchal society."],
+      ["The mood of the poem is", ["joyful and celebratory.", "solemn and sombre.", "humorous and light-hearted.", "angry and defiant."], "B", "It is a quiet poem about death and rest, so the mood is solemn and sombre."]
+    ]},
+    { id: "silver", title: "Not in a Silver Casket Cool with Pearls · Edna St. Vincent Millay", short: "Silver Casket", items: [
+      ["Edna St. Vincent Millay is remembered as the", ["first woman to win the Pulitzer Prize for Poetry (1923).", "poet laureate of Victorian England.", "founder of the Romantic movement.", "author of “Dover Beach”."], "A", "Millay won the Pulitzer Prize for Poetry in 1923. “Dover Beach” is by Matthew Arnold, and the Victorian laureate was Tennyson."],
+      ["In form, “Not in a Silver Casket Cool with Pearls” is a", ["ballad.", "sonnet.", "elegy.", "ode."], "B", "It has fourteen lines, so it is a sonnet."],
+      ["In the poem, the “silver casket” represents", ["the persona’s wealth.", "the death of love: preservation, stillness and ritual.", "a gift the persona is about to give.", "the persona’s childhood memories."], "B", "A cool, locked casket suggests a coffin: love kept still and preserved, but lifeless."],
+      ["In lines 1–3 (“Locked, and the key withheld, as other girls / Have given their loves…”), the persona rejects traditional love because it", ["is too cheap.", "makes women passive, since love is preserved, hidden and enshrined.", "encourages women to marry early.", "is practised only by the rich."], "B", "Love locked away “and the key withheld” makes a woman the keeper of a treasure rather than someone who loves actively."],
+      ["“Semper fidelis” in line 7 means", ["always faithful.", "forever young.", "love conquers all.", "faithful to the end of time."], "A", "Latin for “always faithful”."],
+      ["The persona contrasts jewels (pearls, corundum) with cowslips and apples. This contrast in imagery suggests that love should be", ["expensive and rare.", "alive, risky, temporary and real.", "secret and protected.", "eternal and untouchable."], "B", "Cowslips and apples are fresh, living and perishable. Love is offered as something real and alive, not a cold jewel."],
+      ["The persona ends with direct speech in the active voice: “Look what I have!—And these are all for you.” This shows that she", ["prefers love that is openly and actively given.", "is uncertain about her love.", "wants to hide her feelings.", "is quoting someone else."], "A", "Her own eager words show love given openly and gladly, in the moment."],
+      ["Which set of words best describes the persona’s voice in the poem?", ["Angry, bitter, hopeless and cold", "Honest, philosophical, intimate and defiant", "Humorous, playful, sarcastic and careless", "Fearful, submissive, sorrowful and silent"], "B", "She speaks frankly and personally, reflects on what love is, and rejects tradition."],
+      ["The feminist undertone of the poem lies in its challenge to traditions that expect women to", ["work outside the home.", "preserve love, guard virtue and remain emotionally frozen.", "write poetry about nature.", "remain single all their lives."], "B", "The poem rejects the idea that women must keep love locked up, guard their virtue and stay emotionally frozen."],
+      ["According to the “emotional ethics” the poem proposes, which statement is TRUE?", ["Permanence in love is always better than loss.", "False permanence is worse than honest loss.", "Grief should be hidden from others.", "Love should be kept only for special occasions."], "B", "The poem prefers an honest, living love that may be lost to a frozen one that only looks permanent."]
+    ]},
+    { id: "gilligan", title: "Father Gilligan · W.B. Yeats", short: "Father Gilligan", items: [
+      ["A ballad is best defined as a", ["lyrical poem expressing the poet’s emotions.", "narrative poem usually written in quatrains.", "poem of praise addressed to a person or object.", "fourteen-line poem with a rhyming couplet."], "B", "A ballad tells a story, usually in four-line stanzas."],
+      ["“Father Gilligan” is a literary ballad. This means that it is", ["an anonymous song handed down orally.", "a ballad specially written by a known poet (W.B. Yeats).", "a ballad without a story.", "a ballad performed only in church."], "B", "A literary ballad is written by a known poet, unlike folk ballads passed down orally by anonymous singers."],
+      ["The poem is told by an omniscient narrator in", ["twelve four-line stanzas with the rhyme scheme ABCB.", "ten six-line stanzas with the rhyme scheme AABB.", "fourteen lines with the rhyme scheme ABAB CDCD EFEF GG.", "four eight-line stanzas with the rhyme scheme ABBA."], "A", "Twelve quatrains in which only lines 2 and 4 rhyme: ABCB."],
+      ["The poem’s main subject is an old priest who", ["loses his faith during an epidemic.", "is rescued by an angel after oversleeping and missing a dying parishioner.", "leaves his parish for another town.", "punishes a parishioner for not attending church."], "B", "The worn-out priest falls asleep, and God sends an angel to the dying man in his place."],
+      ["The rite the priest was summoned to perform for the dying parishioner is called", ["Holy Communion.", "Baptism.", "Extreme Unction (Anointing of the Sick).", "Confirmation."], "C", "He was called to give the last rites: Extreme Unction, the Anointing of the Sick."],
+      ["The repeated interjection “Mavrone, mavrone!” in stanza 7 mainly expresses the priest’s", ["anger at the sick man.", "deep sorrow and self-blame for sleeping on duty.", "joy at the angel’s help.", "surprise at the epidemic."], "B", "“Mavrone” is an Irish cry of grief. He thinks the man died without the last rites because he slept."],
+      ["In “I have no rest, nor joy, nor peace, / For people die and die”, the priest expresses", ["physical, psychological and emotional stress.", "contentment with his work.", "anger at the parishioners.", "confidence in his health."], "A", "He is worn out in body, mind and feeling by the endless deaths in his parish."],
+      ["The supernatural element in the poem is the", ["ghost of the dead parishioner.", "angel who appears in the form of the priest.", "voice of God speaking to the priest.", "vision of heaven seen by the wife."], "B", "God sends an angel who takes the priest’s form and attends the dying man."],
+      ["“Stars began to peep” is an example of", ["personification.", "simile.", "euphemism.", "alliteration."], "A", "Peeping is a human action given to the stars: personification."],
+      ["Which moral lesson does the poem MOST clearly teach?", ["Religious duty is less important than rest.", "We should do our best, and God will help when we reach the end of our strength.", "Priests should never show weakness.", "Suffering is always a punishment for sin."], "B", "The priest gave all he had, and when his strength ran out, God stepped in."]
+    ]},
+    { id: "patient", title: "Be Patient with Life · Gershon Amenuvor", short: "Be Patient with Life", items: [
+      ["The central message of “Be Patient with Life” is that", ["young people should compete to succeed early.", "wealth is the true measure of success.", "patience, not haste or comparison, leads to growth and peace.", "the old have nothing to teach the young."], "C", "The poem urges the young to grow at their own pace instead of rushing or comparing themselves with others."],
+      ["In form, the poem is", ["free verse with irregular stanzas and no fixed rhyme or metre.", "a ballad in quatrains.", "a Shakespearean sonnet.", "an ode with a strict rhyme scheme."], "A", "Irregular stanzas with no fixed rhyme or metre make it free verse."],
+      ["The repetition of “yours” four times in stanza 1 creates", ["confusion about who owns the world.", "a humorous effect.", "a sorrowful, mournful mood.", "an incantatory, empowering rhythm that stresses the youth’s ownership."], "D", "Repeating “yours” builds a chant-like rhythm that tells the young person their future belongs to them."],
+      ["The repeated line “Be patient with life” functions as a", ["couplet.", "refrain, giving the poem a chant-like, memorable effect.", "soliloquy.", "paradox."], "B", "A line repeated through a poem is a refrain. It makes the message stick."],
+      ["The instruction in stanza 2, “plant your seeds and let seasons release the harvest”, introduces", ["a religious allusion.", "an agricultural metaphor that runs through the poem.", "a satire on farmers.", "an oxymoron."], "B", "Planting, seasons and harvest compare growing up to farming, an image the poem keeps returning to."],
+      ["“Their sun, their soil, their season differs” suggests that", ["the persona is jealous.", "the neighbour is cheating.", "farmers live in different countries.", "the neighbour’s success is not a fair measure for your own progress."], "D", "Everyone grows under different conditions, so a neighbour’s success is no measure of yours."],
+      ["“Yours still (at the stage of) purifying the gold in the fire” uses alchemical imagery to suggest that growth is", ["painful and intense but refining.", "quick and easy.", "a gift to be sold.", "a wasted effort."], "A", "Gold is purified in fire: growth can hurt, but it refines and strengthens you."]
+    ]}
+  ];
+
+  var QUIZZES = [
+    { id: "sample", name: "Sample Questions", store: "engl263-quiz-v1", data: SAMPLE, note: "",
+      source: "Questions and answer key from the ENGL 263 Literature Sample Questions handout (Walk With Jalulah)." },
+    { id: "exercise", name: "Class Exercise", store: "engl263-exercise-v1", data: EXERCISE,
+      note: "This paper came without an answer key, so these answers were worked out from the poems. Check any you doubt with your lecturer. Questions 53 to 55 were missing from the copy used, so the set stops at 52.",
+      source: "Questions from the ENGL 263 Poetry and Drama class exercise. Answers are not from an official key." }
+  ];
+
   var LETTERS = ["A", "B", "C", "D"];
-  var QUESTIONS = [];
-  var BY_N = {};
-  var SECTION = {};
-  var num = 0;
-  DATA.forEach(function (s) {
-    SECTION[s.id] = s;
-    s.items.forEach(function (it) {
-      var q = { n: ++num, s: s.id, q: it[0], o: it[1], a: LETTERS.indexOf(it[2]), e: it[3] };
-      QUESTIONS.push(q);
-      BY_N[q.n] = q;
-    });
+  var QUIZ_BY_ID = {};
+  QUIZZES.forEach(function (z) {
+    QUIZ_BY_ID[z.id] = z;
+    z.count = z.data.reduce(function (t, s) { return t + s.items.length; }, 0);
   });
-  window.__QUIZ__ = QUESTIONS; // handy for checking the answer key from the console
+  window.__QUIZZES__ = QUIZZES; // handy for checking the answer keys from the console
 
   var ICON_OK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var ICON_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 
   // ---------- State ----------
-  var STORE = "engl263-quiz-v1";
-  var st = { answers: {}, section: "all", shuffle: false, retry: false, order: null, pos: 0, view: "question" };
-  try {
-    var saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && typeof saved === "object") Object.keys(st).forEach(function (k) { if (k in saved) st[k] = saved[k]; });
-  } catch (e) { /* ignore */ }
-  if (!st.answers || typeof st.answers !== "object") st.answers = {};
-  if (st.section !== "all" && !SECTION[st.section]) st.section = "all";
+  var LAST_QUIZ = "engl263-last-quiz";
+  var Z, QUESTIONS, BY_N, SECTION, st;
 
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { /* ignore */ } }
+  function readStore(key) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key));
+      return v && typeof v === "object" ? v : null;
+    } catch (e) { return null; }
+  }
+
+  function loadQuiz(id) {
+    Z = QUIZ_BY_ID[id] || QUIZZES[0];
+    QUESTIONS = []; BY_N = {}; SECTION = {};
+    var num = 0;
+    Z.data.forEach(function (s) {
+      SECTION[s.id] = s;
+      s.items.forEach(function (it) {
+        var q = { n: ++num, s: s.id, q: it[0], o: it[1], a: LETTERS.indexOf(it[2]), e: it[3] };
+        QUESTIONS.push(q);
+        BY_N[q.n] = q;
+      });
+    });
+    st = { answers: {}, section: "all", shuffle: false, retry: false, order: null, pos: 0, view: "question" };
+    var saved = readStore(Z.store);
+    if (saved) Object.keys(st).forEach(function (k) { if (k in saved) st[k] = saved[k]; });
+    if (!st.answers || typeof st.answers !== "object") st.answers = {};
+    if (st.section !== "all" && !SECTION[st.section]) st.section = "all";
+    if (!Array.isArray(st.order) || !st.order.length || st.order.some(function (n) { return !BY_N[n]; })) rebuild();
+    st.pos = Math.min(Math.max(0, st.pos | 0), st.order.length - 1);
+    if (st.view !== "results") st.view = "question";
+    try { localStorage.setItem(LAST_QUIZ, Z.id); } catch (e) { /* ignore */ }
+  }
+
+  function save() { try { localStorage.setItem(Z.store, JSON.stringify(st)); } catch (e) { /* ignore */ } }
   function answered(n) { return st.answers[n] !== undefined; }
   function isRight(n) { return st.answers[n] === BY_N[n].a; }
 
@@ -442,9 +557,6 @@
     st.view = "question";
     st.pos = firstUnanswered();
   }
-  if (!Array.isArray(st.order) || !st.order.length || st.order.some(function (n) { return !BY_N[n]; })) rebuild();
-  st.pos = Math.min(Math.max(0, st.pos | 0), st.order.length - 1);
-  if (st.view !== "results") st.view = "question";
 
   function counts(list) {
     var c = 0, w = 0;
@@ -467,7 +579,7 @@
 
   function renderChips() {
     var list = [{ id: "all", short: "All questions", count: QUESTIONS.length }].concat(
-      DATA.map(function (s) { return { id: s.id, short: s.short, count: s.items.length }; }));
+      Z.data.map(function (s) { return { id: s.id, short: s.short, count: s.items.length }; }));
     var html = "";
     if (st.retry) html += '<button class="chip" type="button" data-sec="__retry" aria-pressed="true">Retrying mistakes<span class="count">' + st.order.length + "</span></button>";
     html += list.map(function (c) {
@@ -483,7 +595,22 @@
     }
   }
 
+  function renderSwitch() {
+    $("quizzes").innerHTML = QUIZZES.map(function (z) {
+      var saved = z.id === Z.id ? st : readStore(z.store);
+      var done = saved && saved.answers ? Object.keys(saved.answers).length : 0;
+      return '<button class="qz" type="button" data-quiz="' + z.id + '" aria-pressed="' + (z.id === Z.id) + '">' +
+             '<span class="qz-name">' + esc(z.name) + "</span>" +
+             '<span class="qz-meta">' + z.count + " questions" + (done ? " · " + done + " answered" : "") + "</span></button>";
+    }).join("");
+    var note = $("note");
+    note.textContent = Z.note;
+    note.hidden = !Z.note;
+    $("source").textContent = Z.source;
+  }
+
   function renderStats() {
+    renderSwitch();
     var k = counts(st.order), done = k.c + k.w;
     $("sCorrect").textContent = k.c;
     $("sWrong").textContent = k.w;
@@ -537,7 +664,7 @@
     var k = counts(st.order);
     var pct = k.total ? Math.round(k.c / k.total * 100) : 0;
     var wrong = st.order.filter(function (n) { return answered(n) && !isRight(n); });
-    var secs = DATA.filter(function (s) { return st.order.some(function (n) { return BY_N[n].s === s.id; }); });
+    var secs = Z.data.filter(function (s) { return st.order.some(function (n) { return BY_N[n].s === s.id; }); });
     var rows = secs.map(function (s) {
       var ns = st.order.filter(function (n) { return BY_N[n].s === s.id; });
       var kk = counts(ns);
@@ -549,7 +676,7 @@
             : "Keep practising. Retrying your mistakes is the fastest way to improve.";
     card.innerHTML =
       '<div class="results">' +
-      '<p class="eyebrow">Your result · ' + esc(setName()) + "</p>" +
+      '<p class="eyebrow">Your result · ' + esc(Z.name) + " · " + esc(setName()) + "</p>" +
       '<div class="big">' + k.c + "<span> / " + k.total + "</span></div>" +
       '<p class="msg">' + pct + "% correct" + (k.left ? " · " + k.left + " not answered" : "") + ". " + msg + "</p>" +
       (secs.length > 1 ? '<ul class="breakdown">' + rows + "</ul>" : "") +
@@ -678,7 +805,7 @@
   });
 
   $("resetBtn").addEventListener("click", function () {
-    if (!window.confirm("Clear all your answers and start again from question 1?")) return;
+    if (!window.confirm("Clear all your answers in " + Z.name + " and start again from question 1?")) return;
     st.answers = {};
     rebuild(); save(); renderAll(true);
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
@@ -695,6 +822,26 @@
     else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   });
 
+  function switchQuiz(id, focus) {
+    if (!QUIZ_BY_ID[id] || (Z && Z.id === id)) return;
+    loadQuiz(id);
+    try { history.replaceState(null, "", "#" + Z.id); } catch (e) { /* ignore */ }
+    renderAll(true);
+    if (focus) {
+      var b = document.querySelector('.qz[data-quiz="' + Z.id + '"]');
+      if (b) b.focus({ preventScroll: true });
+    }
+  }
+
+  $("quizzes").addEventListener("click", function (e) {
+    var b = e.target.closest(".qz");
+    if (b) switchQuiz(b.dataset.quiz, true);
+  });
+  window.addEventListener("hashchange", function () { switchQuiz(location.hash.slice(1), false); });
+
+  var startId = location.hash.slice(1);
+  if (!QUIZ_BY_ID[startId]) { try { startId = localStorage.getItem(LAST_QUIZ); } catch (e) { startId = null; } }
+  loadQuiz(startId);
   renderAll(false);
 })();
 </script>
