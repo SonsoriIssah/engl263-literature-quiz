@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENGL 263 Literature Practice Quiz</title>
+<meta name="description" content="60 interactive multiple-choice questions for ENGL 263: Introduction to Literature & Poetry. The correct answer is shown after every choice.">
+<meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f3ec;
+    --card: #fffdf9;
+    --ink: #1d1a16;
+    --ink-2: #3b352e;
+    --muted: #6f665c;
+    --line: #e5ddd1;
+    --hover: #d4c8b8;
+    --accent: #8a3324;
+    --accent-soft: #f4e4de;
+    --good: #1c7547;
+    --good-bg: #e5f3ea;
+    --bad: #b3261e;
+    --bad-bg: #fbe7e4;
+    --focus: #2b5fd9;
+    --shadow: 0 1px 2px rgba(40, 25, 10, .05), 0 10px 30px -14px rgba(60, 40, 20, .18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14120f;
+      --card: #1d1a16;
+      --ink: #f1ebe1;
+      --ink-2: #d6cdc0;
+      --muted: #a39889;
+      --line: #322d26;
+      --hover: #4a4238;
+      --accent: #e39a86;
+      --accent-soft: #33201b;
+      --good: #5fc994;
+      --good-bg: #14291e;
+      --bad: #f2867b;
+      --bad-bg: #2f1714;
+      --focus: #8fb0ff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -14px rgba(0, 0, 0, .6);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "Fraunces", Georgia, "Times New Roman", serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* Header */
+  header.top { padding: 48px 0 20px; }
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: clamp(32px, 6.5vw, 46px); line-height: 1.08; letter-spacing: -.015em;
+  }
+  .sub { margin: 0; max-width: 54ch; color: var(--muted); }
+
+  /* Section chips */
+  .chips {
+    position: relative; display: flex; gap: 8px; overflow-x: auto;
+    margin: 18px -20px 0; padding: 4px 20px 12px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 38px; padding: 7px 14px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card); color: var(--ink);
+    font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .chip:hover { border-color: var(--hover); }
+  .chip .count { font-size: 12px; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .chip[aria-pressed="true"] .count { color: inherit; opacity: .7; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 16px; }
+  .stat {
+    padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  }
+  .stat .num {
+    display: block; font-family: "Fraunces", Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.2;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .stat .lbl { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat.good .num { color: var(--good); }
+  .stat.bad .num { color: var(--bad); }
+  .bar { grid-column: 1 / -1; height: 6px; margin-top: 2px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .35s ease; }
+
+  /* Question card */
+  .card {
+    padding: 28px; border: 1px solid var(--line); border-radius: 18px;
+    background: var(--card); box-shadow: var(--shadow);
+    scroll-margin-top: 16px;
+  }
+  .qmeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; }
+  .qnum { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+  .tag {
+    padding: 4px 10px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 600;
+  }
+  .qtext {
+    margin: 0 0 22px;
+    font-family: "Fraunces", Georgia, serif; font-weight: 500;
+    font-size: clamp(21px, 3.8vw, 27px); line-height: 1.3; letter-spacing: -.005em;
+    text-wrap: pretty;
+  }
+  .options { display: grid; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 11px 14px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: var(--card); color: inherit; text-align: left;
+    font: inherit; cursor: pointer;
+    transition: border-color .15s, background .15s, opacity .2s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--hover); background: var(--paper); }
+  .opt:active:not(:disabled) { transform: scale(.995); }
+  .opt:disabled { cursor: default; }
+  .letter {
+    flex: none; display: grid; place-items: center; width: 30px; height: 30px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
+    font-size: 14px; font-weight: 600;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .opt .txt { flex: 1; }
+  .opt .mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+  .opt.is-correct { border-color: var(--good); background: var(--good-bg); }
+  .opt.is-correct .letter { border-color: var(--good); background: var(--good); color: #fff; }
+  .opt.is-correct .mark { color: var(--good); }
+  .opt.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .opt.is-wrong .letter { border-color: var(--bad); background: var(--bad); color: #fff; }
+  .opt.is-wrong .mark { color: var(--bad); }
+  .opt.is-dim { opacity: .5; }
+  @media (prefers-color-scheme: dark) {
+    .opt.is-correct .letter, .opt.is-wrong .letter { color: #14120f; }
+  }
+
+  .feedback:empty { display: none; }
+  .feedback { margin-top: 16px; }
+  .fb { padding: 14px 16px; border-left: 4px solid; border-radius: 10px; }
+  .fb.good { border-color: var(--good); background: var(--good-bg); }
+  .fb.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .fb strong { display: block; margin-bottom: 3px; }
+  .fb.good strong { color: var(--good); }
+  .fb.bad strong { color: var(--bad); }
+  .fb p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; }
+  kbd {
+    display: inline-block; min-width: 20px; padding: 1px 5px;
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+    background: var(--paper); font: 600 11px/1.4 "Inter", system-ui, sans-serif; text-align: center;
+  }
+  @media (hover: none), (max-width: 560px) { .hint { display: none; } }
+
+  .btn {
+    min-height: 44px; padding: 10px 18px;
+    border: 1.5px solid var(--line); border-radius: 10px;
+    background: var(--card); color: var(--ink);
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: background .15s, border-color .15s, opacity .15s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--hover); }
+  .btn.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .btn.primary:hover:not(:disabled) { opacity: .88; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { color: var(--ink); }
+  .btn:disabled { opacity: .35; cursor: default; }
+
+  /* Results */
+  .results .big {
+    margin: 6px 0 8px;
+    font-family: "Fraunces", Georgia, serif; font-size: 72px; font-weight: 600; line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .results .big span { font-size: 30px; color: var(--muted); }
+  .results .msg { margin: 0 0 6px; color: var(--ink-2); }
+  .breakdown { display: grid; gap: 12px; margin: 22px 0 24px; padding: 0; list-style: none; }
+  .breakdown li { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; font-size: 14px; }
+  .breakdown .score { color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+  .mini { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .mini span { display: block; height: 100%; background: var(--good); border-radius: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+  /* Navigator */
+  .nav { margin-top: 30px; }
+  .navhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .navhead h2 { margin: 0; font-family: "Fraunces", Georgia, serif; font-size: 19px; font-weight: 600; }
+  .tools { display: flex; align-items: center; gap: 6px; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px;
+    font-size: 14px; font-weight: 500; cursor: pointer; user-select: none;
+  }
+  .toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+  .glabel {
+    grid-column: 1 / -1; margin: 10px 0 0;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  }
+  .glabel:first-child { margin-top: 0; }
+  .cell {
+    aspect-ratio: 1; min-height: 40px;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--card); color: var(--muted);
+    font: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; cursor: pointer;
+  }
+  .cell:hover { border-color: var(--hover); color: var(--ink); }
+  .cell.good { border-color: transparent; background: var(--good-bg); color: var(--good); }
+  .cell.bad { border-color: transparent; background: var(--bad-bg); color: var(--bad); }
+  .cell.current { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+
+  footer { padding: 36px 0 48px; font-size: 13px; color: var(--muted); }
+  footer p { margin: 0 0 4px; }
+
+  @media (max-width: 560px) {
+    header.top { padding-top: 32px; }
+    .card { padding: 20px 18px; border-radius: 16px; }
+    .stat { padding: 8px 10px; }
+    .stat .num { font-size: 20px; }
+    .stat .lbl { font-size: 10px; }
+    .results .big { font-size: 60px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pop { animation: pop .22s ease-out; }
+    .opt.shake { animation: shake .32s ease-in-out; }
+    .card.enter { animation: enter .2s ease-out; }
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">ENGL 263 · Introduction to Literature &amp; Poetry</p>
+    <h1>Literature Practice Quiz</h1>
+    <p class="sub">60 multiple-choice questions across six sections. Pick an answer and the correct one is shown straight away, with a short reason.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="chips" id="chips" aria-label="Choose a section"></nav>
+
+  <section class="stats" aria-label="Your progress">
+    <div class="stat good"><span class="num" id="sCorrect">0</span><span class="lbl">Correct</span></div>
+    <div class="stat bad"><span class="num" id="sWrong">0</span><span class="lbl">Wrong</span></div>
+    <div class="stat"><span class="num" id="sLeft">0</span><span class="lbl">Left</span></div>
+    <div class="stat"><span class="num" id="sPct">–</span><span class="lbl">Score</span></div>
+    <div class="bar" role="progressbar" aria-label="Questions answered" id="bar" aria-valuemin="0"><span id="barFill"></span></div>
+  </section>
+
+  <article class="card" id="card" aria-live="off"></article>
+
+  <section class="nav" aria-labelledby="navTitle">
+    <div class="navhead">
+      <h2 id="navTitle">Jump to a question</h2>
+      <div class="tools">
+        <label class="toggle"><input type="checkbox" id="shuffle"> Shuffle</label>
+        <button class="btn ghost" type="button" id="resetBtn">Reset all</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--good-bg);box-shadow:inset 0 0 0 1px var(--good)"></i>Correct</span>
+      <span><i style="background:var(--bad-bg);box-shadow:inset 0 0 0 1px var(--bad)"></i>Wrong</span>
+      <span><i style="background:var(--card);box-shadow:inset 0 0 0 1px var(--line)"></i>Not answered</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Questions and answer key from the ENGL 263 Literature Sample Questions handout (Walk With Jalulah).</p>
+    <p>Your answers are saved in this browser, so you can close the page and carry on later.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // [question, [A, B, C, D], correct letter, short reason]
+  var DATA = [
+    { id: "intro", title: "Introduction to Literature & Poetry", short: "Intro to Poetry", items: [
+      ["Literature is primarily concerned with the study of", ["Scientific experiments", "Creative works", "Political speeches", "Historical records"], "B", "Literature studies imaginative, creative writing: poetry, drama and prose."],
+      ["The three main genres of literature are", ["Poetry, Prose, Fiction", "Poetry, Drama, Prose", "Drama, Fiction, History", "Poetry, Biography, Prose"], "B", "The three main genres are poetry, drama and prose."],
+      ["Poetry is described as the most ______ genre of literature.", ["Modern", "Complex", "Condensed", "Simplest"], "C", "Poetry packs a lot of meaning into very few words, which makes it the most condensed genre."],
+      ["The speaking voice in a poem is called the", ["Poet", "Narrator", "Persona", "Author"], "C", "The persona is the voice speaking in the poem. It is not always the poet."],
+      ["The subject matter of a poem refers to", ["The moral lesson", "What the poem is about", "The setting", "The structure"], "B", "Subject matter is simply what the poem is about."],
+      ["The theme of a poem is usually expressed as", ["A word", "A phrase", "A sentence or clause", "A metaphor"], "C", "A theme is a full statement about the subject, so it is written as a sentence or clause, not a single word."],
+      ["Narrative poetry includes", ["Sonnets and Odes", "Epics and Ballads", "Haiku and Villanelle", "Dirges and Elegies"], "B", "Narrative poems tell a story. Epics and ballads are the classic examples."],
+      ["Lyrical poetry mainly expresses", ["Historical events", "Feelings and emotions", "Political ideas", "Scientific facts"], "B", "Lyric poetry expresses the personal feelings and emotions of the speaker."],
+      ["A fourteen-line poem is called a", ["Ballad", "Ode", "Sonnet", "Elegy"], "C", "A sonnet has exactly fourteen lines."],
+      ["The rhyme scheme of a Shakespearean sonnet is", ["abba abba cdcd ee", "abab cdcd efef gg", "abba cddc effe gg", "aabb ccdd eeff gg"], "B", "Three quatrains (abab cdcd efef) followed by a rhyming couplet (gg)."]
+    ]},
+    { id: "gilligan", title: "Father Gilligan · W.B. Yeats", short: "Father Gilligan", items: [
+      ["“Father Gilligan” is an example of a", ["Lyric", "Sonnet", "Ballad", "Ode"], "C", "It tells a simple story in rhyming quatrains, which is the ballad form."],
+      ["The rhyme scheme of the poem is", ["ABAB", "ABCB", "AABB", "ABBA"], "B", "Only the second and fourth lines of each stanza rhyme (day / lay), giving ABCB."],
+      ["The poem consists of", ["10 quatrains", "12 quatrains", "14 lines", "16 lines"], "B", "The poem has twelve four-line stanzas (quatrains)."],
+      ["The main theme of the poem is", ["War", "Romantic love", "God’s grace and mercy", "Industrialization"], "C", "God takes pity on the exhausted priest and sends an angel to do his duty: grace and mercy."],
+      ["Father Gilligan fell asleep because he was", ["Angry", "Ill", "Extremely tired", "Drunk"], "C", "He was worn out from caring for the many sick and dying people in his parish."],
+      ["The priest murmurs, “I have no rest, nor joy, nor peace” to show", ["Happiness", "Physical and emotional stress", "Pride", "Hatred"], "B", "The line shows how drained he is in body and spirit."],
+      ["“The old priest Peter Gilligan” is an example of", ["Simile", "Hyperbole", "Refrain", "Metaphor"], "C", "The line comes back again and again in the poem, which makes it a refrain."],
+      ["The supernatural element in the poem is", ["A ghost", "A demon", "An angel sent by God", "A witch"], "C", "God sends one of His angels to take the priest’s place at the dying man’s bedside."],
+      ["The priest describes himself as", ["The greatest of men", "The least of things", "A powerful servant", "A sinner without hope"], "B", "In humility he calls himself “the least of things”, amazed that God pitied him."],
+      ["“He died as merry as a bird” is an example of", ["Metaphor", "Simile", "Personification", "Irony"], "B", "It compares the dying man to a bird using “as”, so it is a simile."],
+      ["“Stars began to peep” is an example of", ["Hyperbole", "Simile", "Personification", "Irony"], "C", "Peeping is a human action given to the stars: personification."],
+      ["The poem teaches that humans should", ["Avoid responsibility", "Depend entirely on themselves", "Do their best and trust God", "Blame God for suffering"], "C", "The priest did all he could, and God made up for what he could not do."]
+    ]},
+    { id: "requiescat", title: "Requiescat · Matthew Arnold", short: "Requiescat", items: [
+      ["“Requiescat” means", ["Eternal love", "May she rest in peace", "Life after death", "Endless sorrow"], "B", "It is Latin for “may she rest (in peace)”, a prayer for the dead."],
+      ["The poem is an example of a", ["Ballad", "Epic", "Elegy", "Sonnet"], "C", "An elegy is a poem of mourning for someone who has died."],
+      ["The poem consists of", ["12 lines", "14 lines", "16 lines", "20 lines"], "C", "Four quatrains make sixteen lines."],
+      ["The rhyme scheme of “Requiescat” is", ["ABAB", "AABB", "ABCB", "ABBA"], "A", "Alternate lines rhyme: roses / reposes, yew / too."],
+      ["The persona asks mourners to strew ______ on her.", ["Yew", "Roses", "Lilies", "Thorns"], "B", "“Strew on her roses, roses, / And never a spray of yew!”"],
+      ["Yew symbolizes", ["Love", "Cruelty and darkness", "Peace", "Fertility"], "B", "Yew is a graveyard tree linked with gloom and death, which is why the persona rejects it."],
+      ["The repetition “tired, tired” emphasizes", ["Joy", "Excitement", "Exhaustion", "Anger"], "C", "Repeating the word stresses how worn out she was by life."],
+      ["“Vasty hall of Death” is an example of", ["Euphemism", "Hyperbole", "Irony", "Oxymoron"], "B", "It exaggerates the vastness of death, so it is treated as hyperbole."],
+      ["One major theme in the poem is", ["War", "Feminism", "Adventure", "Revenge"], "B", "The poem reflects on a woman’s burdened, restricted life, read as a feminist theme."],
+      ["The mood of the poem is", ["Joyful", "Comic", "Solemn and sombre", "Angry"], "C", "It is a quiet, serious poem about death, so the mood is solemn and sombre."],
+      ["The poem reflects the irony that", ["Life is always peaceful", "Death brings the peace denied in life", "Love conquers death", "Women are powerful"], "B", "She finds in death the rest she never had while alive."],
+      ["“Her heart was tired” is an example of", ["Metaphor", "Simile", "Alliteration", "Pun"], "A", "Her emotional weariness is described directly as a tired heart, with no “like” or “as”: a metaphor."]
+    ]},
+    { id: "silver", title: "Not in a Silver Casket · Edna St. Vincent Millay", short: "Silver Casket", items: [
+      ["The poem rejects traditional symbols of love such as", ["Flowers", "Fruits", "Precious stones", "Songs"], "C", "She refuses love offered with pearls and gems in a silver casket."],
+      ["“Semper Fidelis” means", ["Always hopeful", "Always faithful", "Forever young", "Forever yours"], "B", "Latin for “always faithful”."],
+      ["The persona prefers love that is", ["Hidden", "Preserved", "Alive and open", "Eternal and frozen"], "C", "She offers love “in the open hand”: natural, open and alive."],
+      ["The silver casket symbolizes", ["Freedom", "Death and preservation", "Passion", "Courage"], "B", "A casket suggests a coffin: love locked away, kept but lifeless."],
+      ["The tone of the persona is", ["Fearful", "Defiant and honest", "Sarcastic", "Comic"], "B", "She boldly rejects tradition and speaks plainly about her love."],
+      ["The poem has a strong ______ undertone.", ["Religious", "Political", "Feminist", "Historical"], "C", "A woman defines love on her own terms, rejecting conventional expectations."],
+      ["The persona contrasts precious stones with", ["Gold", "Silver", "Flowers and apples", "Rings"], "C", "She brings love like cowslips in a hat or apples in her skirt."],
+      ["The poem protests against", ["Freedom", "Marriage as imprisonment", "Education", "Religion"], "B", "The cold, closed casket stands for love and marriage that confine."],
+      ["The final lines use", ["Indirect speech", "Passive voice", "Direct speech", "Irony"], "C", "The persona quotes herself: “Look what I have! And these are all for you.”"],
+      ["The poem aligns with which philosophy?", ["Romanticism", "Classicism", "Modernism", "Realism"], "C", "It breaks with traditional conventions of love poetry, in line with modernism."]
+    ]},
+    { id: "road", title: "The Road Not Taken · Robert Frost", short: "The Road Not Taken", items: [
+      ["The poem is primarily about", ["War", "Nature", "Choices and consequences", "Love"], "C", "The fork in the road stands for the choices we make and where they lead."],
+      ["The setting is described as a", ["Dark forest", "Yellow wood", "Desert", "River bank"], "B", "“Two roads diverged in a yellow wood”."],
+      ["The rhyme scheme of the poem is", ["ABAB", "AABB", "ABAAB", "ABBA"], "C", "Each five-line stanza rhymes ABAAB."],
+      ["The road is a metaphor for", ["Travel", "Opportunity", "Life choices", "Friendship"], "C", "The two roads represent the choices we face in life."],
+      ["“Ages and ages” is an example of", ["Simile", "Repetition", "Irony", "Euphemism"], "B", "The word “ages” is repeated for emphasis."],
+      ["The tone of the poem is largely", ["Reflective", "Angry", "Bitter", "Joyful"], "A", "The speaker looks back thoughtfully on a decision."],
+      ["The persona doubted he would", ["Reach home", "Ever come back", "Finish the journey", "Make a difference"], "B", "“I doubted if I should ever come back.”"],
+      ["The phrase “as just as fair” is an example of", ["Alliteration", "Simile", "Irony", "Symbolism"], "B", "It compares the second road to the first using “as”."],
+      ["The poem suggests that decisions", ["Do not matter", "Always lead to regret", "Shape our future", "Are easy to reverse"], "C", "“And that has made all the difference.”"]
+    ]},
+    { id: "devices", title: "General Poetic Devices & Verse", short: "Poetic Devices", items: [
+      ["Rhyme is defined as", ["Same meaning words", "Same sound at word endings", "Same spelling", "Same tone"], "B", "Rhyme is the repetition of the same sound at the ends of words."],
+      ["Rhythm refers to", ["Structure", "Meaning", "Movement of stressed and unstressed syllables", "Rhyme pattern"], "C", "Rhythm is the flow created by stressed and unstressed syllables."],
+      ["Metre refers to", ["Sound device", "Fixed foot pattern in a poem", "Theme", "Tone"], "B", "Metre is the regular pattern of feet in a line of verse."],
+      ["Blank verse is usually written in", ["Free verse", "Iambic pentameter", "Prose", "Hexameter"], "B", "Blank verse is unrhymed iambic pentameter."],
+      ["Free verse pays little attention to", ["Meaning", "Diction", "Metre and rhyme", "Imagery"], "C", "Free verse does not follow a fixed metre or rhyme scheme."],
+      ["A break in rhythm often implies", ["Confusion", "Break in thought", "Humor", "Simplicity"], "B", "When the rhythm breaks, it usually signals a shift or pause in thought."],
+      ["Imagery in poetry refers to", ["Title", "Sound only", "Figures of speech", "Subject matter"], "C", "Imagery is the vivid picture created through descriptive and figurative language."]
+    ]}
+  ];
+
+  var LETTERS = ["A", "B", "C", "D"];
+  var QUESTIONS = [];
+  var BY_N = {};
+  var SECTION = {};
+  var num = 0;
+  DATA.forEach(function (s) {
+    SECTION[s.id] = s;
+    s.items.forEach(function (it) {
+      var q = { n: ++num, s: s.id, q: it[0], o: it[1], a: LETTERS.indexOf(it[2]), e: it[3] };
+      QUESTIONS.push(q);
+      BY_N[q.n] = q;
+    });
+  });
+  window.__QUIZ__ = QUESTIONS; // handy for checking the answer key from the console
+
+  var ICON_OK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ICON_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
+  // ---------- State ----------
+  var STORE = "engl263-quiz-v1";
+  var st = { answers: {}, section: "all", shuffle: false, retry: false, order: null, pos: 0, view: "question" };
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved && typeof saved === "object") Object.keys(st).forEach(function (k) { if (k in saved) st[k] = saved[k]; });
+  } catch (e) { /* ignore */ }
+  if (!st.answers || typeof st.answers !== "object") st.answers = {};
+  if (st.section !== "all" && !SECTION[st.section]) st.section = "all";
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { /* ignore */ } }
+  function answered(n) { return st.answers[n] !== undefined; }
+  function isRight(n) { return st.answers[n] === BY_N[n].a; }
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function firstUnanswered() {
+    for (var i = 0; i < st.order.length; i++) if (!answered(st.order[i])) return i;
+    return 0;
+  }
+  function rebuild() {
+    var list = QUESTIONS.filter(function (q) { return st.section === "all" || q.s === st.section; })
+                        .map(function (q) { return q.n; });
+    st.order = st.shuffle ? shuffled(list) : list;
+    st.retry = false;
+    st.view = "question";
+    st.pos = firstUnanswered();
+  }
+  if (!Array.isArray(st.order) || !st.order.length || st.order.some(function (n) { return !BY_N[n]; })) rebuild();
+  st.pos = Math.min(Math.max(0, st.pos | 0), st.order.length - 1);
+  if (st.view !== "results") st.view = "question";
+
+  function counts(list) {
+    var c = 0, w = 0;
+    list.forEach(function (n) { if (answered(n)) { if (isRight(n)) c++; else w++; } });
+    return { c: c, w: w, left: list.length - c - w, total: list.length };
+  }
+  function setName() {
+    if (st.retry) return "Mistakes retry";
+    return st.section === "all" ? "All sections" : SECTION[st.section].title;
+  }
+
+  // ---------- Rendering ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var card = $("card"), grid = $("grid"), chips = $("chips");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  function renderChips() {
+    var list = [{ id: "all", short: "All questions", count: QUESTIONS.length }].concat(
+      DATA.map(function (s) { return { id: s.id, short: s.short, count: s.items.length }; }));
+    var html = "";
+    if (st.retry) html += '<button class="chip" type="button" data-sec="__retry" aria-pressed="true">Retrying mistakes<span class="count">' + st.order.length + "</span></button>";
+    html += list.map(function (c) {
+      var on = !st.retry && st.section === c.id;
+      return '<button class="chip" type="button" data-sec="' + c.id + '" aria-pressed="' + on + '">' +
+             esc(c.short) + '<span class="count">' + c.count + "</span></button>";
+    }).join("");
+    chips.innerHTML = html;
+    var on = chips.querySelector('[aria-pressed="true"]');
+    if (on) {
+      var l = on.offsetLeft, r = l + on.offsetWidth;
+      if (l < chips.scrollLeft || r > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = l - 20;
+    }
+  }
+
+  function renderStats() {
+    var k = counts(st.order), done = k.c + k.w;
+    $("sCorrect").textContent = k.c;
+    $("sWrong").textContent = k.w;
+    $("sLeft").textContent = k.left;
+    $("sPct").textContent = done ? Math.round(k.c / done * 100) + "%" : "–";
+    $("barFill").style.width = (k.total ? done / k.total * 100 : 0) + "%";
+    var bar = $("bar");
+    bar.setAttribute("aria-valuemax", k.total);
+    bar.setAttribute("aria-valuenow", done);
+  }
+
+  function renderQuestion() {
+    var q = BY_N[st.order[st.pos]];
+    var last = st.pos === st.order.length - 1;
+    var orig = q.n !== st.pos + 1 ? ' · <span title="Number in the handout">No. ' + q.n + "</span>" : "";
+    card.innerHTML =
+      '<div class="qmeta"><span class="qnum">Question ' + (st.pos + 1) + " of " + st.order.length + orig + "</span>" +
+      '<span class="tag">' + esc(SECTION[q.s].title) + "</span></div>" +
+      '<h2 class="qtext" id="qtext">' + esc(q.q) + "</h2>" +
+      '<div class="options" role="group" aria-labelledby="qtext">' +
+      q.o.map(function (t, i) {
+        return '<button class="opt" type="button" data-i="' + i + '"><span class="letter">' + LETTERS[i] +
+               '</span><span class="txt">' + esc(t) + '</span><span class="mark" aria-hidden="true"></span></button>';
+      }).join("") + "</div>" +
+      '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>' +
+      '<div class="actions">' +
+      '<button class="btn" type="button" data-act="prev"' + (st.pos === 0 ? " disabled" : "") + ">← Previous</button>" +
+      '<span class="hint"><kbd>A</kbd>–<kbd>D</kbd> to answer · <kbd>←</kbd> <kbd>→</kbd> to move</span>' +
+      '<button class="btn primary" type="button" data-act="next" id="nextBtn">' + (last ? "See results" : "Next →") + "</button>" +
+      "</div>";
+    showAnswer(q, false);
+  }
+
+  function showAnswer(q, fresh) {
+    if (!answered(q.n)) return;
+    var chosen = st.answers[q.n], right = chosen === q.a;
+    card.querySelectorAll(".opt").forEach(function (b) {
+      var i = +b.dataset.i;
+      b.disabled = true;
+      if (i === q.a) { b.classList.add("is-correct"); b.querySelector(".mark").innerHTML = ICON_OK; }
+      else if (i === chosen) { b.classList.add("is-wrong"); b.querySelector(".mark").innerHTML = ICON_X; if (fresh) b.classList.add("shake"); }
+      else b.classList.add("is-dim");
+    });
+    $("feedback").innerHTML =
+      '<div class="fb ' + (right ? "good" : "bad") + (fresh ? " pop" : "") + '">' +
+      "<strong>" + (right ? "Correct!" : "Not quite. The answer is " + LETTERS[q.a] + ": " + esc(q.o[q.a])) + "</strong>" +
+      "<p>" + esc(q.e) + "</p></div>";
+  }
+
+  function renderResults() {
+    var k = counts(st.order);
+    var pct = k.total ? Math.round(k.c / k.total * 100) : 0;
+    var wrong = st.order.filter(function (n) { return answered(n) && !isRight(n); });
+    var secs = DATA.filter(function (s) { return st.order.some(function (n) { return BY_N[n].s === s.id; }); });
+    var rows = secs.map(function (s) {
+      var ns = st.order.filter(function (n) { return BY_N[n].s === s.id; });
+      var kk = counts(ns);
+      return "<li><span>" + esc(s.short) + '</span><span class="score">' + kk.c + " / " + ns.length + "</span>" +
+             '<span class="mini"><span style="width:' + (kk.c / ns.length * 100) + '%"></span></span></li>';
+    }).join("");
+    var msg = pct >= 80 ? "Excellent work. You know this material well."
+            : pct >= 60 ? "Good effort. Go over the ones you missed."
+            : "Keep practising. Retrying your mistakes is the fastest way to improve.";
+    card.innerHTML =
+      '<div class="results">' +
+      '<p class="eyebrow">Your result · ' + esc(setName()) + "</p>" +
+      '<div class="big">' + k.c + "<span> / " + k.total + "</span></div>" +
+      '<p class="msg">' + pct + "% correct" + (k.left ? " · " + k.left + " not answered" : "") + ". " + msg + "</p>" +
+      (secs.length > 1 ? '<ul class="breakdown">' + rows + "</ul>" : "") +
+      '<div class="row">' +
+      (wrong.length ? '<button class="btn primary" type="button" data-act="retry">Retry the ' + wrong.length + " I got wrong</button>" : "") +
+      (k.left ? '<button class="btn' + (wrong.length ? "" : " primary") + '" type="button" data-act="skipped">Answer the ' + k.left + " I skipped</button>" : "") +
+      '<button class="btn' + (wrong.length || k.left ? "" : " primary") + '" type="button" data-act="restart">Start this set again</button>' +
+      '<button class="btn ghost" type="button" data-act="back">Back to questions</button>' +
+      "</div></div>";
+  }
+
+  function renderCard(animate) {
+    if (st.view === "results") renderResults(); else renderQuestion();
+    if (animate && !reduceMotion) {
+      card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
+    }
+  }
+
+  function renderGrid() {
+    var groups = !st.shuffle && !st.retry && st.section === "all";
+    var html = "", lastSec = null;
+    st.order.forEach(function (n, idx) {
+      var q = BY_N[n];
+      if (groups && q.s !== lastSec) { html += '<div class="glabel">' + esc(SECTION[q.s].short) + "</div>"; lastSec = q.s; }
+      var cls = answered(n) ? (isRight(n) ? " good" : " bad") : "";
+      var cur = st.view === "question" && idx === st.pos;
+      var state = answered(n) ? (isRight(n) ? ", correct" : ", wrong") : ", not answered";
+      html += '<button class="cell' + cls + (cur ? " current" : "") + '" type="button" data-idx="' + idx + '" aria-label="Question ' + n + state + '"' +
+              (cur ? ' aria-current="true"' : "") + ">" + n + "</button>";
+    });
+    grid.innerHTML = html;
+  }
+
+  function renderAll(animate) {
+    renderChips();
+    renderStats();
+    renderCard(animate);
+    renderGrid();
+    $("shuffle").checked = !!st.shuffle;
+  }
+
+  function keepCardInView() {
+    var r = card.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) card.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  // ---------- Actions ----------
+  function choose(i) {
+    if (st.view !== "question") return;
+    var q = BY_N[st.order[st.pos]];
+    if (answered(q.n) || i < 0 || i >= q.o.length) return;
+    st.answers[q.n] = i;
+    save();
+    showAnswer(q, true);
+    renderStats();
+    renderGrid();
+    var next = $("nextBtn");
+    if (next) {
+      next.focus({ preventScroll: true });
+      var r = next.getBoundingClientRect();
+      if (r.bottom > window.innerHeight) next.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
+  function go(delta) {
+    if (st.view === "results") {
+      if (delta < 0) { st.view = "question"; save(); renderAll(true); }
+      return;
+    }
+    var p = st.pos + delta;
+    if (p < 0) return;
+    if (p >= st.order.length) st.view = "results"; else st.pos = p;
+    save();
+    renderCard(true);
+    renderGrid();
+    keepCardInView();
+  }
+
+  function jump(idx) {
+    st.pos = idx;
+    st.view = "question";
+    save();
+    renderCard(true);
+    renderGrid();
+    keepCardInView();
+  }
+
+  card.addEventListener("click", function (e) {
+    var opt = e.target.closest(".opt");
+    if (opt) { choose(+opt.dataset.i); return; }
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var act = btn.dataset.act;
+    if (act === "prev") go(-1);
+    else if (act === "next") go(1);
+    else if (act === "back") { st.view = "question"; save(); renderAll(true); }
+    else if (act === "skipped") { st.view = "question"; st.pos = firstUnanswered(); save(); renderAll(true); keepCardInView(); }
+    else if (act === "restart") {
+      st.order.forEach(function (n) { delete st.answers[n]; });
+      if (st.shuffle) st.order = shuffled(st.order);
+      st.pos = 0; st.view = "question"; save(); renderAll(true); keepCardInView();
+    }
+    else if (act === "retry") {
+      var wrong = st.order.filter(function (n) { return answered(n) && !isRight(n); });
+      wrong.forEach(function (n) { delete st.answers[n]; });
+      st.order = st.shuffle ? shuffled(wrong) : wrong;
+      st.retry = true; st.pos = 0; st.view = "question"; save(); renderAll(true); keepCardInView();
+    }
+  });
+
+  grid.addEventListener("click", function (e) {
+    var cell = e.target.closest(".cell");
+    if (cell) jump(+cell.dataset.idx);
+  });
+
+  chips.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chip");
+    if (!chip || chip.dataset.sec === "__retry") return;
+    st.section = chip.dataset.sec;
+    rebuild(); save(); renderAll(true);
+  });
+
+  $("shuffle").addEventListener("change", function (e) {
+    st.shuffle = e.target.checked;
+    rebuild(); save(); renderAll(true);
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    if (!window.confirm("Clear all your answers and start again from question 1?")) return;
+    st.answers = {};
+    rebuild(); save(); renderAll(true);
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    var map = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+    var k = e.key.toLowerCase();
+    if (k in map && st.view === "question") { e.preventDefault(); choose(map[k]); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  });
+
+  renderAll(false);
+})();
+</script>
+</body>
+</html>
